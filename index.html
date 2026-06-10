@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴플라이언스 내비게이터 · 키움캐피탈</title>
+<style>
+  :root{
+    --blue:#3182F6; --blue-dark:#1B64DA; --blue-soft:#E8F1FE; --blue-softer:#F2F7FF;
+    --ink:#191F28; --ink2:#4E5968; --ink3:#8B95A1; --line:#E5E8EB; --line2:#F2F4F6;
+    --bg:#F2F4F6; --white:#FFFFFF; --warn:#FF6B00; --warn-soft:#FFF3E9;
+    --good:#00B25E; --good-soft:#E7F8F0; --purple:#7C5CFC; --purple-soft:#F0ECFF;
+    --radius:20px; --radius-sm:14px; --shadow:0 1px 3px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
+    --shadow-lg:0 4px 12px rgba(0,0,0,.06),0 20px 48px rgba(0,0,0,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',-apple-system,sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased;
+    line-height:1.5; overflow:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:#D1D6DB;border-radius:10px;border:3px solid var(--bg);}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ===== GROUPWARE SHELL ===== */
+  .gw{display:flex;flex-direction:column;height:100vh;background:var(--white);}
+  .gw-top{display:flex;align-items:center;gap:24px;height:60px;padding:0 24px;border-bottom:1px solid var(--line);flex-shrink:0;}
+  .logo{font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--ink);display:flex;align-items:center;gap:2px;}
+  .logo .k{color:var(--blue);}
+  .logo .arrow{color:var(--warn);font-size:15px;transform:translateY(-6px);}
+  .gw-search{flex:1;max-width:420px;height:40px;background:var(--bg);border-radius:12px;display:flex;align-items:center;padding:0 16px;gap:8px;color:var(--ink3);font-size:14px;}
+  .gw-top-right{margin-left:auto;display:flex;align-items:center;gap:18px;color:var(--ink2);font-size:13px;}
+  .gw-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#5B8DEF,#3182F6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;}
+
+  .gw-body{display:flex;flex:1;min-height:0;}
+  .gw-side{width:88px;border-right:1px solid var(--line);padding:18px 0;display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;}
+  .nav-item{width:64px;padding:10px 0;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--ink2);font-weight:500;transition:.15s;position:relative;}
+  .nav-item svg{width:22px;height:22px;}
+  .nav-item:hover{background:var(--bg);}
+  .nav-item.active{color:var(--blue);background:var(--blue-soft);}
+  .nav-badge{position:absolute;top:4px;right:10px;background:#F04452;color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:1px 5px;}
+  .nav-badge.nav-new{background:var(--good);}
+
+  .gw-main{flex:1;overflow-y:auto;padding:28px 32px;background:var(--bg);}
+  .portal-tabs{display:flex;align-items:center;gap:20px;margin-bottom:24px;}
+  .portal-tab{font-size:19px;font-weight:700;color:var(--ink);}
+  .portal-tab.dim{color:var(--ink3);font-weight:500;font-size:16px;}
+
+  .portal-grid{display:grid;grid-template-columns:300px 1fr 320px;gap:20px;align-items:start;}
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;}
+  .card h3{font-size:16px;font-weight:700;margin-bottom:18px;}
+  .me{display:flex;flex-direction:column;align-items:center;text-align:center;}
+  .me .pic{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#5B8DEF,#3182F6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700;margin-bottom:14px;}
+  .me .nm{font-size:19px;font-weight:700;}
+  .me .tm{font-size:13px;color:var(--ink3);margin-top:2px;}
+  .me .cnt{font-size:30px;font-weight:800;color:var(--blue);margin-top:16px;}
+  .me .cnt-l{font-size:12px;color:var(--ink3);}
+  .me hr{width:100%;border:none;border-top:1px solid var(--line2);margin:18px 0;}
+  .me .row{width:100%;display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);}
+
+  .feed-item{padding:14px 0;border-bottom:1px solid var(--line2);}
+  .feed-item:last-child{border-bottom:none;}
+  .feed-t{font-size:14px;font-weight:600;color:var(--ink);}
+  .feed-m{font-size:12px;color:var(--ink3);margin-top:5px;}
+  .empty{text-align:center;color:var(--ink3);font-size:13px;padding:36px 0;}
+
+  .qm-title{font-size:16px;font-weight:700;margin-bottom:16px;}
+  /* Navigator promo card in portal */
+  .nav-promo{background:linear-gradient(135deg,#3182F6,#1B64DA);border-radius:var(--radius);padding:22px;color:#fff;cursor:pointer;transition:.18s;box-shadow:0 8px 24px rgba(49,130,246,.28);}
+  .nav-promo:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(49,130,246,.36);}
+  .nav-promo .badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:8px;padding:3px 9px;font-size:11px;font-weight:600;margin-bottom:12px;}
+  .nav-promo h4{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+  .nav-promo p{font-size:13px;opacity:.92;margin-top:6px;line-height:1.5;}
+  .nav-promo .go{margin-top:16px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#fff;color:var(--blue);border-radius:10px;padding:9px 14px;}
+
+  .attend{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-top:20px;}
+  .attend .d{font-size:13px;color:var(--ink2);margin-bottom:14px;}
+  .attend .clock{background:var(--bg);border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center;}
+  .attend .clock b{font-size:20px;font-weight:800;}
+  .attend .clock span{font-size:11px;color:var(--ink3);display:block;}
+
+  /* ===== NAVIGATOR APP (modal) ===== */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:100;padding:32px;}
+  .overlay.show{display:flex;animation:fade .2s ease;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .app{width:100%;max-width:880px;height:88vh;max-height:880px;background:var(--white);border-radius:28px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;animation:rise .28s cubic-bezier(.16,1,.3,1);}
+  @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .app-head{display:flex;align-items:center;gap:14px;padding:20px 26px;border-bottom:1px solid var(--line2);flex-shrink:0;}
+  .app-icon{width:42px;height:42px;border-radius:13px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;}
+  .app-icon svg{width:24px;height:24px;color:var(--blue);}
+  .app-head h2{font-size:17px;font-weight:800;letter-spacing:-.3px;}
+  .app-head p{font-size:12.5px;color:var(--ink3);margin-top:1px;}
+  .app-close{margin-left:auto;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:20px;transition:.15s;}
+  .app-close:hover{background:var(--bg);color:var(--ink);}
+
+  .chat{flex:1;overflow-y:auto;padding:28px 26px;display:flex;flex-direction:column;gap:18px;background:var(--blue-softer);}
+  /* welcome / suggestions */
+  .welcome{text-align:center;padding:18px 0 4px;}
+  .welcome .hi{font-size:23px;font-weight:800;letter-spacing:-.5px;}
+  .welcome .hi .b{color:var(--blue);}
+  .welcome .sub{font-size:14px;color:var(--ink2);margin-top:8px;}
+  .sug-label{font-size:12px;color:var(--ink3);font-weight:600;margin:22px 4px 10px;}
+  .sug-grid{display:flex;flex-direction:column;gap:10px;}
+  .sug{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;text-align:left;display:flex;align-items:center;gap:14px;transition:.16s;}
+  .sug:hover{border-color:var(--blue);background:#fff;transform:translateY(-1px);box-shadow:0 6px 18px rgba(49,130,246,.10);}
+  .sug .ic{width:38px;height:38px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .sug .ic svg{width:20px;height:20px;}
+  .sug .tt{font-size:14.5px;font-weight:700;color:var(--ink);}
+  .sug .dd{font-size:12.5px;color:var(--ink3);margin-top:3px;}
+  .sug .chev{margin-left:auto;color:var(--ink3);}
+
+  /* bubbles */
+  .row-u{display:flex;justify-content:flex-end;}
+  .row-a{display:flex;justify-content:flex-start;}
+  .bub{max-width:82%;border-radius:var(--radius-sm);padding:14px 16px;font-size:14px;line-height:1.62;animation:pop .25s ease;}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .bub-u{background:var(--blue);color:#fff;border-bottom-right-radius:4px;}
+  .bub-a{background:var(--white);border:1px solid var(--line);border-bottom-left-radius:4px;}
+  .bub-a .lead{font-weight:600;}
+  .pre-list{margin-top:10px;display:flex;flex-direction:column;gap:7px;}
+  .pre-list .li{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink2);}
+  .pre-list .li svg{width:17px;height:17px;color:var(--ink3);flex-shrink:0;}
+
+  /* clarify chips */
+  .clarify{margin-top:6px;}
+  .clarify .q{font-size:12.5px;color:var(--ink3);margin:10px 0 8px;font-weight:600;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{border:1px solid var(--line);background:var(--white);border-radius:11px;padding:9px 15px;font-size:13.5px;font-weight:600;color:var(--ink2);transition:.14s;}
+  .chip:hover{border-color:var(--blue);color:var(--blue);}
+  .chip.sel{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .chip[disabled]{opacity:.45;pointer-events:none;}
+
+  /* result card */
+  .result{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;animation:pop .3s ease;}
+  .result .rhead{background:var(--blue-soft);padding:13px 18px;font-size:12.5px;font-weight:700;color:var(--blue-dark);display:flex;align-items:center;gap:7px;}
+  .result .rhead svg{width:16px;height:16px;}
+  .sect{padding:15px 18px;border-bottom:1px solid var(--line2);}
+  .sect:last-child{border-bottom:none;}
+  .sect .lbl{font-size:11.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+  .sect .lbl svg{width:15px;height:15px;}
+  .sect .val{font-size:13.5px;color:var(--ink);line-height:1.6;}
+  .deptline{margin-bottom:7px;}
+  .tag{display:inline-block;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:600;margin-right:5px;}
+  .tag-b{background:var(--blue-soft);color:var(--blue-dark);}
+  .tag-g{background:var(--bg);color:var(--ink2);}
+  /* timeline */
+  .tl{display:flex;flex-direction:column;}
+  .tl-step{display:flex;gap:12px;}
+  .tl-rail{display:flex;flex-direction:column;align-items:center;width:24px;flex-shrink:0;}
+  .tl-dot{width:22px;height:22px;border-radius:50%;background:var(--blue-soft);color:var(--blue-dark);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;}
+  .tl-dot.warn{background:var(--warn-soft);color:var(--warn);}
+  .tl-dot.good{background:var(--good-soft);color:var(--good);}
+  .tl-line{flex:1;width:2px;background:var(--line);margin:3px 0;}
+  .tl-body{padding-bottom:14px;}
+  .tl-step:last-child .tl-body{padding-bottom:2px;}
+  .tl-name{font-size:13.5px;font-weight:700;}
+  .tl-name .risk{font-size:11px;font-weight:600;color:var(--warn);margin-left:6px;}
+  .tl-dept{margin-top:5px;}
+  .risk-line{color:var(--warn);}
+  .ctrl-line{color:var(--good);}
+  .src{padding:12px 18px;background:var(--blue-softer);font-size:11px;color:var(--ink3);line-height:1.55;display:flex;gap:7px;align-items:flex-start;}
+  .src svg{width:14px;height:14px;flex-shrink:0;margin-top:1px;}
+
+  .typing{display:flex;gap:4px;padding:14px 16px;}
+  .typing span{width:7px;height:7px;border-radius:50%;background:var(--ink3);animation:blink 1.2s infinite;}
+  .typing span:nth-child(2){animation-delay:.2s;}
+  .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+
+  .app-foot{padding:14px 22px 18px;border-top:1px solid var(--line2);flex-shrink:0;}
+  .composer{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 18px;}
+  .composer input{flex:1;border:none;background:none;font-size:14px;color:var(--ink);outline:none;}
+  .composer input::placeholder{color:var(--ink3);}
+  .send{width:40px;height:40px;border-radius:11px;background:var(--blue);display:flex;align-items:center;justify-content:center;transition:.15s;}
+  .send:hover{background:var(--blue-dark);}
+  .send svg{width:19px;height:19px;color:#fff;}
+  .foot-note{text-align:center;font-size:11px;color:var(--ink3);margin-top:10px;}
+  .restart{display:inline-flex;align-items:center;gap:5px;color:var(--blue);font-weight:600;}
+
+  @media(max-width:980px){
+    .portal-grid{grid-template-columns:1fr;}
+    .gw-side{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="gw">
+  <!-- top bar -->
+  <div class="gw-top">
+    <div class="logo">키움캐피탈<span class="arrow">↗</span></div>
+    <div class="gw-search">
+      <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      검색어를 입력하세요.
+    </div>
+    <div class="gw-top-right">
+      <span>🔔</span><span>❓</span>
+      <div class="gw-pill">⬇ PC메신저/모바일 앱 다운로드</div>
+      <div class="avatar">천</div>
+    </div>
+  </div>
+
+  <div class="gw-body">
+    <!-- sidebar -->
+    <nav class="gw-side">
+      <button class="nav-item active"><svg viewBox="0 0 24 24" fill="none"><path d="M3 11l9-8 9 8M5 9v11h14V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>홈</button>
+      <button class="nav-item"><span class="nav-badge">3</span><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="m3 7 9 6 9-6" stroke="currentColor" stroke-width="2"/></svg>메일</button>
+      <button class="nav-item"><span class="nav-badge nav-new">N</span><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M9 7h6M9 11h6M9 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>게시판</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none"><path d="M5 21V5a2 2 0 0 1 2-2h7l5 5v13" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 14 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>전자결재</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M4 9h16" stroke="currentColor" stroke-width="2"/></svg>근태</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="4" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="4" y="14" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="2"/></svg>Works</button>
+    </nav>
+
+    <!-- main -->
+    <main class="gw-main">
+      <div class="portal-tabs">
+        <span class="portal-tab">전사 Portal</span>
+        <span class="portal-tab dim">내 대시보드</span>
+        <span class="portal-tab dim">＋</span>
+      </div>
+
+      <div class="portal-grid">
+        <!-- left -->
+        <div>
+          <div class="card me">
+            <div class="pic">천</div>
+            <div class="nm">천현정 대리</div>
+            <div class="tm">준법관리팀</div>
+            <div class="cnt">0</div>
+            <div class="cnt-l">오늘의 일정</div>
+            <hr>
+            <div class="row"><span>결재할 문서</span><span style="font-weight:700;color:var(--ink)">0</span></div>
+          </div>
+
+          <!-- Navigator promo -->
+          <div style="margin-top:20px" class="nav-promo" onclick="openApp()">
+            <span class="badge">NEW · AX스쿼드</span>
+            <h4>컴플라이언스 내비게이터</h4>
+            <p>업무만 말하면 필요한 절차·부서·리스크를 한 번에 안내해 드려요.</p>
+            <span class="go">지금 물어보기 →</span>
+          </div>
+        </div>
+
+        <!-- center -->
+        <div>
+          <div class="card" style="min-height:170px">
+            <h3>결재 대기 문서</h3>
+            <div class="empty">문서가 없습니다.</div>
+          </div>
+          <div class="card" style="margin-top:20px">
+            <h3>전사게시판 최근글</h3>
+            <div class="feed-item"><div class="feed-t">2026년 6월 리스크 한도 현황</div><div class="feed-m">서지일 주임 · 2026-06-10 14:43 · 리스크관리</div></div>
+            <div class="feed-item"><div class="feed-t">[긴급/보안] 악성코드 메일 열람 주의 및 통지 안내</div><div class="feed-m">조준 차장 · 2026-06-08 17:29 · IT/정보보안</div></div>
+            <div class="feed-item"><div class="feed-t">[공지] DLP 서버 보안 업데이트에 따른 안내 (6/8, 18:10~19:10)</div><div class="feed-m">조준 차장 · 2026-06-08 13:14 · IT/정보보안</div></div>
+            <div class="feed-item"><div class="feed-t">[세무] 2026년 5월 인지세 신고/납부 안내</div><div class="feed-m">박남경 대리 · 2026-06-08 10:30 · 회계/세무</div></div>
+            <div class="feed-item"><div class="feed-t">「AI 아이디어 컨테스트」 개최 안내</div><div class="feed-m">공관호 과장 · 2026-06-08 09:55 · AX스쿼드</div></div>
+          </div>
+        </div>
+
+        <!-- right -->
+        <div>
+          <div class="attend" style="margin-top:0">
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:14px">근태</h3>
+            <div class="d">2026년 06월 10일 (수) 16:24:39 &nbsp;<span style="color:var(--good);font-weight:700">출근</span></div>
+            <div class="clock">
+              <div><span>출근 시간</span><b>08:26:56</b></div>
+              <div style="color:var(--ink3)">→</div>
+              <div><span>퇴근 시간</span><b style="color:var(--ink3)">-</b></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:20px">
+            <div class="qm-title">Quick Menu</div>
+            <div class="empty" style="padding:20px 0">자주 쓰는 메뉴를 추가해 보세요.</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== NAVIGATOR APP ===== -->
+<div class="overlay" id="overlay">
+  <div class="app">
+    <div class="app-head">
+      <div class="app-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="m15 9-2.5 5.5L7 17l2.5-5.5L15 9Z" fill="currentColor"/></svg></div>
+      <div>
+        <h2>컴플라이언스 내비게이터</h2>
+        <p>곁에 두는 내부통제 도우미</p>
+      </div>
+      <button class="app-close" onclick="closeApp()">✕</button>
+    </div>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="app-foot">
+      <div class="composer">
+        <input id="composer" placeholder="어떤 업무를 준비하고 계세요?" onkeydown="if(event.key==='Enter')freeAsk()">
+        <button class="send" onclick="freeAsk()"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12 20 4l-3 8 3 8L4 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="foot-note" id="footnote">시연용 데모 · 답변은 사내 규정에 근거하며, 최종 판단·결재는 담당자가 수행합니다.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- icons ---------- */
+const I = {
+  doc:'<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>',
+  db:'<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="2"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6" stroke="currentColor" stroke-width="2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4-3 6.5-7 9-4-2.5-7-5-7-9V6l7-3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6a3 3 0 0 1 0 6M21 19a5 5 0 0 0-3.5-4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  route:'<svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="6" r="2.5" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2.5" stroke="currentColor" stroke-width="2"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  truck:'<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="2"/><path d="M14 10h4l3 3v3h-7" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.8" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="1.8" stroke="currentColor" stroke-width="2"/></svg>',
+  store:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 9h16l-1-4H5L4 9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 9v10h14V9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="11" rx="1.5" stroke="currentColor" stroke-width="2"/><path d="M3 13h18M12 9v11M12 9S9 4 6.5 5.5 9 9 12 9Zm0 0s3-5 5.5-3.5S15 9 12 9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+};
+
+/* ---------- scenarios ---------- */
+const SCEN = {
+  truck:{
+    icon:I.truck, iconColor:'var(--blue)', iconBg:'var(--blue-soft)',
+    title:'건설장비 담보대출 신사업',
+    desc:'동산담보 기반 신규 여신상품 출시',
+    userMsg:'건설장비 담보대출 신사업을 준비 중인데 뭘 챙겨야 하나요?',
+    pre:[['약관·계약서 제정',I.doc],['담보권 설정',I.lock],['신용정보 등록',I.db],['위험관리 절차',I.shield]],
+    clarify:[
+      {q:'담보 형태는 어떻게 되나요?',opts:['동산담보','부동산 근저당','혼합'],sel:0},
+      {q:'차주 유형은요?',opts:['개인사업자','법인'],sel:1},
+    ],
+    resultTitle:'동산담보 · 법인 기준 맞춤 안내',
+    need:'동산담보 등기, 약관 제정·법무검토, 신용정보 등록, 위험평가',
+    depts:'준법관리팀 · 리스크관리팀 · 심사팀 · 플랫폼금융팀',
+    flow:[
+      {n:'1',name:'신청 · 사업 기획',dept:[['기업금융사업부','g']]},
+      {n:'2',name:'약관·계약서 제정',dept:[['준법관리팀 (주관)','b'],['법무 협조','g']]},
+      {n:'3',name:'담보권 설정 · 여신심사',dept:[['심사팀 (주관)','b'],['리스크관리팀 협조','g']]},
+      {n:'4',name:'당국 보고 · 신용정보 등록',risk:'누락 위험',dept:[['준법관리팀 (약관보고)','b'],['플랫폼금융팀 (등록)','b']],warn:true},
+      {n:'✓',name:'실행 · 사후관리',dept:[['기업금융사업부','b'],['준법관리팀 모니터링','g']],good:true},
+    ],
+    risk:'약관 사후보고 누락, 신용정보 등록 지연, 담보 평가 부적정',
+    control:'약관 보고기한 체크리스트, 등록 마감 알림, 담보 적정성 점검',
+    src:'근거: 여신전문금융업법, 동산·채권담보법, 사내 여신·약관규정',
+  },
+  store:{
+    icon:I.store, iconColor:'#7C5CFC', iconBg:'var(--purple-soft)',
+    title:'개인사업자 비대면 대출 신상품',
+    desc:'앱 기반 비대면 채널 신규 출시',
+    userMsg:'개인사업자 대상 비대면 대출 상품을 새로 출시하려는데 절차가 궁금해요.',
+    pre:[['비대면 실명확인 체계',I.shield],['약관·상품설명서 제정',I.doc],['신용정보 조회·등록',I.db],['광고심의',I.list]],
+    clarify:[
+      {q:'대출 채널은 어디인가요?',opts:['자사 앱','제휴 플랫폼','둘 다'],sel:0},
+      {q:'상품 광고를 집행하시나요?',opts:['집행함','집행 안 함'],sel:0},
+    ],
+    resultTitle:'자사 앱 · 광고 집행 기준 맞춤 안내',
+    need:'비대면 실명확인 절차 수립, 약관·상품설명서 제정, 광고심의, 신용정보 조회·등록',
+    depts:'준법관리팀 · 리스크관리팀 · 플랫폼금융팀 · 경영관리팀',
+    flow:[
+      {n:'1',name:'상품 기획 · 채널 설계',dept:[['플랫폼금융팀','g']]},
+      {n:'2',name:'비대면 실명확인 체계 구축',dept:[['플랫폼금융팀 (주관)','b'],['준법관리팀 협조','g']]},
+      {n:'3',name:'약관·상품설명서 제정',dept:[['준법관리팀 (주관)','b']]},
+      {n:'4',name:'광고심의 · 표시광고 점검',risk:'심의 누락 위험',dept:[['준법관리팀 (광고심의)','b'],['경영관리팀','b']],warn:true},
+      {n:'✓',name:'출시 · 신용정보 등록',dept:[['플랫폼금융팀 (등록)','b'],['준법관리팀 모니터링','g']],good:true},
+    ],
+    risk:'광고 사전심의 누락, 비대면 실명확인 미흡, 부적정 표시·광고',
+    control:'광고심의 의뢰 체크리스트, 실명확인 절차 점검표, 표시·광고 사전검토',
+    src:'근거: 여신전문금융업법, 표시·광고의 공정화에 관한 법률, 사내 비대면·광고규정',
+  },
+  gift:{
+    icon:I.gift, iconColor:'#FF6B00', iconBg:'var(--warn-soft)',
+    title:'제휴사 마케팅 이벤트',
+    desc:'외부 제휴 경품·고객정보 활용 프로모션',
+    userMsg:'제휴사와 경품 이벤트를 하려는데, 고객 정보도 일부 활용해요. 뭘 확인해야 하죠?',
+    pre:[['개인정보 활용 동의',I.shield],['제휴 계약 검토',I.doc],['경품 표시·광고',I.list],['정보 제공 보고',I.db]],
+    clarify:[
+      {q:'고객 개인정보를 제휴사에 제공하나요?',opts:['제공함','제공 안 함'],sel:0},
+      {q:'경품 규모는요?',opts:['건당 소액','고가 경품 포함'],sel:1},
+    ],
+    resultTitle:'정보 제공 · 고가 경품 기준 맞춤 안내',
+    need:'개인정보 제3자 제공 동의 확보, 제휴계약 법무검토, 경품 표시·광고 심의, 정보 제공 내역 관리',
+    depts:'준법관리팀 · 경영관리팀 · 플랫폼금융팀 · 리스크관리팀',
+    flow:[
+      {n:'1',name:'이벤트 기획 · 제휴 협의',dept:[['경영관리팀','g']]},
+      {n:'2',name:'개인정보 제공 동의 설계',risk:'동의 누락 위험',dept:[['준법관리팀 (주관)','b'],['플랫폼금융팀 협조','g']],warn:true},
+      {n:'3',name:'제휴 계약 검토',dept:[['준법관리팀 (주관)','b'],['법무 협조','g']]},
+      {n:'4',name:'경품 표시·광고 심의',dept:[['준법관리팀 (광고심의)','b'],['경영관리팀','b']]},
+      {n:'✓',name:'시행 · 제공내역 관리',dept:[['경영관리팀','b'],['준법관리팀 모니터링','g']],good:true},
+    ],
+    risk:'개인정보 제3자 제공 동의 누락, 경품 표시·광고 위반, 제공내역 관리 부실',
+    control:'개인정보 제공 동의 점검표, 경품 고지사항 체크리스트, 제공내역 대장 관리',
+    src:'근거: 개인정보보호법, 신용정보법, 표시·광고법, 사내 개인정보·마케팅규정',
+  },
+};
+
+/* ---------- render helpers ---------- */
+const chat = document.getElementById('chat');
+function scrollDown(){ chat.scrollTop = chat.scrollHeight; }
+
+function showWelcome(){
+  chat.innerHTML = `
+    <div class="welcome">
+      <div class="hi">무엇을 <span class="b">도와드릴까요?</span></div>
+      <div class="sub">준비 중인 업무를 말씀하시면, 필요한 절차·부서·리스크를 안내해 드려요.</div>
+    </div>
+    <div class="sug-label">이런 걸 물어볼 수 있어요</div>
+    <div class="sug-grid">
+      ${Object.entries(SCEN).map(([k,s])=>`
+        <button class="sug" onclick="runScenario('${k}')">
+          <span class="ic" style="background:${s.iconBg};color:${s.iconColor}">${s.icon}</span>
+          <span><span class="tt">${s.title}</span><span class="dd" style="display:block">${s.desc}</span></span>
+          <span class="chev">${I.chev}</span>
+        </button>`).join('')}
+    </div>`;
+  document.getElementById('footnote').innerHTML='시연용 데모 · 답변은 사내 규정에 근거하며, 최종 판단·결재는 담당자가 수행합니다.';
+}
+
+function userBubble(text){
+  const d=document.createElement('div'); d.className='row-u';
+  d.innerHTML=`<div class="bub bub-u">${text}</div>`;
+  chat.appendChild(d); scrollDown();
+}
+function typing(){
+  const d=document.createElement('div'); d.className='row-a'; d.id='typing';
+  d.innerHTML=`<div class="bub bub-a" style="padding:0"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(d); scrollDown(); return d;
+}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+
+async function runScenario(key){
+  const s=SCEN[key];
+  chat.innerHTML='';
+  userBubble(s.userMsg);
+  let t=typing(); await delay(750); t.remove();
+
+  // base answer + pre list
+  const a=document.createElement('div'); a.className='row-a';
+  a.innerHTML=`<div class="bub bub-a">
+    <span class="lead">일반적으로 아래 항목이 필요해요.</span> 더 정확히 안내해 드릴게요 —
+    <div class="pre-list">${s.pre.map(([t,ic])=>`<span class="li">${ic}${t}</span>`).join('')}</div>
+  </div>`;
+  chat.appendChild(a); scrollDown();
+  await delay(500);
+
+  // clarify
+  const c=document.createElement('div'); c.className='row-a';
+  let html='<div class="bub bub-a clarify">';
+  s.clarify.forEach((cl,ci)=>{
+    html+=`<div class="q">${cl.q}</div><div class="chips" data-ci="${ci}">`;
+    html+=cl.opts.map((o,oi)=>`<button class="chip ${oi===cl.sel?'sel':''}" disabled>${o}${oi===cl.sel?' ✓':''}</button>`).join('');
+    html+='</div>';
+  });
+  html+='</div>';
+  c.innerHTML=html; chat.appendChild(c); scrollDown();
+  await delay(700);
+
+  // result
+  let t2=typing(); await delay(650); t2.remove();
+  const r=document.createElement('div'); r.className='row-a';
+  r.innerHTML=`<div class="bub bub-a" style="max-width:92%;padding:0;border:none;background:none">${resultCard(s)}</div>`;
+  chat.appendChild(r); scrollDown();
+
+  document.getElementById('footnote').innerHTML='다른 업무도 물어볼까요? <button class="restart" onclick="showWelcome()">↺ 처음으로</button>';
+}
+
+function resultCard(s){
+  const flow = s.flow.map((st,i)=>{
+    const dotClass = st.warn?'warn':(st.good?'good':'');
+    const line = i<s.flow.length-1?'<div class="tl-line"></div>':'';
+    const depts = st.dept.map(([n,t])=>`<span class="tag tag-${t}">${n}</span>`).join('');
+    const risk = st.risk?`<span class="risk">${I.warn.replace('width="24" height="24"','')} ${st.risk}</span>`:'';
+    return `<div class="tl-step">
+      <div class="tl-rail"><div class="tl-dot ${dotClass}">${st.n}</div>${line}</div>
+      <div class="tl-body">
+        <div class="tl-name">${st.name}${st.risk?`<span class="risk">⚠ ${st.risk}</span>`:''}</div>
+        <div class="tl-dept">${depts}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="result">
+    <div class="rhead">${I.spark} ${s.resultTitle}</div>
+    <div class="sect"><div class="lbl">${I.list} 필요 업무</div><div class="val">${s.need}</div></div>
+    <div class="sect"><div class="lbl">${I.users} 관계 부서</div><div class="val">${s.depts}</div></div>
+    <div class="sect"><div class="lbl">${I.route} 절차 흐름 · 단계별 담당부서</div><div class="tl">${flow}</div></div>
+    <div class="sect"><div class="lbl" style="color:var(--warn)">${I.warn} 관련 리스크</div><div class="val risk-line">${s.risk}</div></div>
+    <div class="sect"><div class="lbl" style="color:var(--good)">${I.shield} 필요 내부통제</div><div class="val ctrl-line">${s.control}</div></div>
+    <div class="src">${I.info}<span>${s.src}. 최종 판단·결재는 담당자가 수행합니다.</span></div>
+  </div>`;
+}
+
+/* free text input -> route to best scenario or fallback */
+function freeAsk(){
+  const inp=document.getElementById('composer');
+  const v=(inp.value||'').trim();
+  if(!v) return;
+  inp.value='';
+  let key=null;
+  if(/건설|장비|동산|담보/.test(v)) key='truck';
+  else if(/비대면|개인사업자|앱|상품/.test(v)) key='store';
+  else if(/제휴|이벤트|경품|마케팅|개인정보/.test(v)) key='gift';
+  if(key){ runScenario(key); return; }
+  // fallback
+  chat.innerHTML='';
+  userBubble(v);
+  const t=typing();
+  setTimeout(()=>{ t.remove();
+    const a=document.createElement('div'); a.className='row-a';
+    a.innerHTML=`<div class="bub bub-a">이 데모에서는 아래 세 가지 업무를 시연할 수 있어요. 하나를 골라 주세요 —
+      <div class="sug-grid" style="margin-top:12px">
+      ${Object.entries(SCEN).map(([k,s])=>`<button class="sug" onclick="runScenario('${k}')"><span class="ic" style="background:${s.iconBg};color:${s.iconColor}">${s.icon}</span><span><span class="tt">${s.title}</span><span class="dd" style="display:block">${s.desc}</span></span><span class="chev">${I.chev}</span></button>`).join('')}
+      </div></div>`;
+    chat.appendChild(a); scrollDown();
+  },700);
+}
+
+/* open/close */
+function openApp(){ document.getElementById('overlay').classList.add('show'); showWelcome(); }
+function closeApp(){ document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeApp(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeApp(); });
+</script>
+</body>
+</html>
